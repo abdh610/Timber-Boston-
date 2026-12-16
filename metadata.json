@@ -1,0 +1,6 @@
+{
+  "name": "Timber Bastion",
+  "description": "Chop incoming logs, stack turret-armed wooden walls, launch catapult timber, and defeat enemy waves and bosses in a mobile portrait woodland defense game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

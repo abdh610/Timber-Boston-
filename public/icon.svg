@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#173420"/>
+  <rect x="44" y="44" width="424" height="424" rx="76" fill="#1E442A" stroke="#2DD4BF" stroke-width="10"/>
+  <!-- Crossed axes -->
+  <g stroke="#111827" stroke-width="10" stroke-linejoin="round">
+    <rect x="242" y="106" width="28" height="296" rx="12" transform="rotate(-42 256 256)" fill="#8B5A2B"/>
+    <path d="M 140 124 C 175 102, 212 128, 202 176 L 154 176 Z" transform="rotate(-42 256 256)" fill="#E2E8F0"/>
+    <rect x="242" y="106" width="28" height="296" rx="12" transform="rotate(42 256 256)" fill="#8B5A2B"/>
+    <path d="M 372 124 C 337 102, 300 128, 310 176 L 358 176 Z" transform="rotate(42 256 256)" fill="#FBBF24"/>
+  </g>
+  <!-- Wooden shield -->
+  <path d="M 156 168 L 356 168 L 356 286 C 356 350, 256 398, 256 398 C 256 398, 156 350, 156 286 Z" fill="#92400E" stroke="#2DD4BF" stroke-width="14"/>
+  <path d="M 206 184 L 206 334 M 256 184 L 256 376 M 306 184 L 306 334" stroke="#5C2D0C" stroke-width="8"/>
+  <!-- Ruby crest -->
+  <polygon points="256,144 290,174 256,210 222,174" fill="#E11D48" stroke="#FFE4E6" stroke-width="6"/>
+</svg>

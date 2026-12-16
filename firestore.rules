@@ -1,0 +1,386 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStageId(stageId) {
+      return stageId is string && stageId.size() <= 3 && stageId.matches('^[1-9][0-9]*$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.uid == userId;
+    }
+
+    function isValidAvatar(avatar) {
+      return avatar is string
+        && avatar.size() <= 50000
+        && (avatar == '' || avatar.matches('^data:image/(jpeg|png|webp);base64,.+$'));
+    }
+
+    function isValidUserCore(data, userId) {
+      return isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.coins is int && data.coins >= 0 && data.coins <= 9999999
+        && data.rubies is int && data.rubies >= 0 && data.rubies <= 9999999
+        && data.rankXp is int && data.rankXp >= 0 && data.rankXp <= 9999999
+        && data.rankTier is int && data.rankTier >= 1 && data.rankTier <= 20
+        && data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 110
+        && data.levelStars is map && data.levelStars.size() <= 110
+        && data.unlockedAllAt100 is bool
+        && data.axeLevel is int && data.axeLevel >= 1 && data.axeLevel <= 30
+        && data.cutSpeedLevel is int && data.cutSpeedLevel >= 1 && data.cutSpeedLevel <= 30
+        && data.buildSpeedLevel is int && data.buildSpeedLevel >= 1 && data.buildSpeedLevel <= 30
+        && data.wallUpgradeLevel is int && data.wallUpgradeLevel >= 1 && data.wallUpgradeLevel <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 64
+        && isValidAvatar(data.avatarDataUrl)
+        && data.unlockedTitles is list && data.unlockedTitles.size() >= 1 && data.unlockedTitles.size() <= 40
+        && data.unlockedTitles[0] is string
+        && data.equippedTitle is string && data.equippedTitle.size() >= 1 && data.equippedTitle.size() <= 48
+        && data.equippedTitle in data.unlockedTitles
+        && data.levelBestTimesMs is map && data.levelBestTimesMs.size() <= 110
+        && data.tutorialCompleted is bool
+        && data.allyAidActiveUntil is int && data.allyAidActiveUntil >= 0
+        && data.allyAidFromName is string && data.allyAidFromName.size() <= 64;
+    }
+
+    function isValidUserGear(data) {
+      return data.unlockedWeapons is list && data.unlockedWeapons.size() >= 1 && data.unlockedWeapons.size() <= 20
+        && data.unlockedWeapons[0] is string
+        && data.unlockedWeapons.hasOnly(['iron_hatchet', 'twin_greataxe', 'clockwork_saw', 'frostbite_cleaver', 'dragon_halberd', 'mythic_timberbane'])
+        && data.equippedWeapon is string && data.equippedWeapon.size() <= 32 && data.equippedWeapon in data.unlockedWeapons
+        && data.unlockedEnchantments is list && data.unlockedEnchantments.size() >= 1 && data.unlockedEnchantments.size() <= 15
+        && data.unlockedEnchantments[0] is string
+        && data.unlockedEnchantments.hasOnly(['none', 'ember_edge', 'frost_bite', 'storm_caller', 'vampiric_timber', 'fortune_cleave', 'siege_breaker'])
+        && data.equippedEnchantment is string && data.equippedEnchantment.size() <= 32 && data.equippedEnchantment in data.unlockedEnchantments
+        && data.unlockedCharacters is list && data.unlockedCharacters.size() >= 1 && data.unlockedCharacters.size() <= 15
+        && data.unlockedCharacters[0] is string
+        && data.unlockedCharacters.hasOnly(['rowan', 'bram', 'mira', 'thorn', 'valkyrie'])
+        && data.equippedCharacter is string && data.equippedCharacter.size() <= 32 && data.equippedCharacter in data.unlockedCharacters
+        && data.unlockedAccessories is list && data.unlockedAccessories.size() >= 1 && data.unlockedAccessories.size() <= 20
+        && data.unlockedAccessories[0] is string
+        && data.unlockedAccessories.hasOnly(['none', 'ranger_hood', 'viking_horns', 'brass_goggles', 'lantern_pack', 'golden_crown', 'dragon_crest'])
+        && data.equippedAccessory is string && data.equippedAccessory.size() <= 32 && data.equippedAccessory in data.unlockedAccessories
+        && data.unlockedDlcItems is list && data.unlockedDlcItems.size() >= 1 && data.unlockedDlcItems.size() <= 15
+        && data.unlockedDlcItems[0] is string
+        && data.unlockedDlcItems.hasOnly(['none', 'emerald_dragon_set', 'clockwork_steam_pack', 'astral_cape', 'obsidian_banner'])
+        && data.equippedDlcItem is string && data.equippedDlcItem.size() <= 32 && data.equippedDlcItem in data.unlockedDlcItems
+        && data.baseSlots is list && data.baseSlots.size() == 8 && data.baseSlots[0] is map;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().size() == 33
+        && data.keys().hasAll([
+          'uid', 'displayName', 'avatarDataUrl', 'unlockedTitles', 'equippedTitle',
+          'levelBestTimesMs', 'tutorialCompleted', 'allyAidActiveUntil', 'allyAidFromName',
+          'coins', 'rubies', 'rankXp', 'rankTier',
+          'highestUnlockedLevel', 'levelStars', 'unlockedAllAt100'
+        ])
+        && data.keys().hasAll([
+          'axeLevel', 'cutSpeedLevel', 'buildSpeedLevel', 'wallUpgradeLevel',
+          'unlockedWeapons', 'equippedWeapon',
+          'unlockedEnchantments', 'equippedEnchantment',
+          'unlockedCharacters', 'equippedCharacter',
+          'unlockedAccessories', 'equippedAccessory',
+          'unlockedDlcItems', 'equippedDlcItem',
+          'baseSlots', 'createdAt', 'updatedAt'
+        ])
+        && isValidUserCore(data, userId)
+        && isValidUserProfile(data)
+        && isValidUserGear(data);
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'equippedTitle', 'avatarDataUrl',
+          'rankTier', 'rankXp', 'basePower', 'highestUnlockedLevel', 'equippedCharacter', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'equippedTitle', 'avatarDataUrl',
+          'rankTier', 'rankXp', 'basePower', 'highestUnlockedLevel', 'equippedCharacter', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.equippedTitle is string && data.equippedTitle.size() >= 1 && data.equippedTitle.size() <= 48
+        && isValidAvatar(data.avatarDataUrl)
+        && data.rankTier is int && data.rankTier >= 1 && data.rankTier <= 20
+        && data.rankXp is int && data.rankXp >= 0 && data.rankXp <= 9999999
+        && data.basePower is int && data.basePower >= 1 && data.basePower <= 9999999
+        && data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 110
+        && data.equippedCharacter is string && data.equippedCharacter.size() <= 32
+        && data.equippedCharacter in ['rowan', 'bram', 'mira', 'thorn', 'valkyrie']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorldRecord(data, stageId) {
+      return data.keys().hasAll([
+          'stageId', 'holderUid', 'displayName', 'equippedTitle', 'equippedCharacter', 'bestTimeMs', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'stageId', 'holderUid', 'displayName', 'equippedTitle', 'equippedCharacter', 'bestTimeMs', 'updatedAt'
+        ])
+        && isValidStageId(stageId)
+        && data.stageId is int && data.stageId >= 1 && data.stageId <= 110
+        && isValidId(data.holderUid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.equippedTitle is string && data.equippedTitle.size() >= 1 && data.equippedTitle.size() <= 48
+        && data.equippedCharacter is string && data.equippedCharacter in ['rowan', 'bram', 'mira', 'thorn', 'valkyrie']
+        && data.bestTimeMs is int && data.bestTimeMs >= 1000 && data.bestTimeMs <= 3600000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicBaseMeta(data, userId) {
+      return isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.equippedTitle is string && data.equippedTitle.size() >= 1 && data.equippedTitle.size() <= 48
+        && isValidAvatar(data.avatarDataUrl)
+        && data.rankTier is int && data.rankTier >= 1 && data.rankTier <= 20
+        && data.rankXp is int && data.rankXp >= 0 && data.rankXp <= 9999999
+        && data.basePower is int && data.basePower >= 1 && data.basePower <= 9999999
+        && data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 110
+        && data.allyAidActiveUntil is int && data.allyAidActiveUntil >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicBaseGear(data) {
+      return data.equippedCharacter in ['rowan', 'bram', 'mira', 'thorn', 'valkyrie']
+        && data.equippedWeapon in ['iron_hatchet', 'twin_greataxe', 'clockwork_saw', 'frostbite_cleaver', 'dragon_halberd', 'mythic_timberbane']
+        && data.equippedEnchantment in ['none', 'ember_edge', 'frost_bite', 'storm_caller', 'vampiric_timber', 'fortune_cleave', 'siege_breaker']
+        && data.equippedAccessory in ['none', 'ranger_hood', 'viking_horns', 'brass_goggles', 'lantern_pack', 'golden_crown', 'dragon_crest']
+        && data.equippedDlcItem in ['none', 'emerald_dragon_set', 'clockwork_steam_pack', 'astral_cape', 'obsidian_banner']
+        && data.wallUpgradeLevel is int && data.wallUpgradeLevel >= 1 && data.wallUpgradeLevel <= 30
+        && data.baseSlots is list && data.baseSlots.size() == 8 && data.baseSlots[0] is map;
+    }
+
+    function isValidPublicBase(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'equippedTitle', 'avatarDataUrl', 'rankTier', 'rankXp', 'basePower',
+          'highestUnlockedLevel', 'equippedCharacter', 'equippedWeapon', 'equippedEnchantment',
+          'equippedAccessory', 'equippedDlcItem', 'wallUpgradeLevel', 'baseSlots', 'allyAidActiveUntil', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'equippedTitle', 'avatarDataUrl', 'rankTier', 'rankXp', 'basePower',
+          'highestUnlockedLevel', 'equippedCharacter', 'equippedWeapon', 'equippedEnchantment',
+          'equippedAccessory', 'equippedDlcItem', 'wallUpgradeLevel', 'baseSlots', 'allyAidActiveUntil', 'updatedAt'
+        ])
+        && isValidPublicBaseMeta(data, userId)
+        && isValidPublicBaseGear(data);
+    }
+
+    function isValidAllyLink(data, allyId) {
+      return data.keys().hasAll([
+          'id', 'pairKey', 'members', 'requesterUid', 'recipientUid',
+          'requesterName', 'recipientName', 'requesterTitle', 'recipientTitle',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'pairKey', 'members', 'requesterUid', 'recipientUid',
+          'requesterName', 'recipientName', 'requesterTitle', 'recipientTitle',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == allyId
+        && data.pairKey is string && data.pairKey.size() >= 3 && data.pairKey.size() <= 260
+        && data.members is list && data.members.size() == 2
+        && data.members[0] is string && data.members[1] is string
+        && isValidId(data.requesterUid) && isValidId(data.recipientUid)
+        && data.requesterUid in data.members && data.recipientUid in data.members
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 64
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 64
+        && data.requesterTitle is string && data.requesterTitle.size() >= 1 && data.requesterTitle.size() <= 48
+        && data.recipientTitle is string && data.recipientTitle.size() >= 1 && data.recipientTitle.size() <= 48
+        && data.status in ['pending', 'accepted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAllyGift(data, giftId) {
+      return data.keys().hasAll([
+          'id', 'senderUid', 'senderName', 'recipientUid', 'kind', 'amount', 'claimed', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'senderUid', 'senderName', 'recipientUid', 'kind', 'amount', 'claimed', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == giftId
+        && isValidId(data.senderUid)
+        && isValidId(data.recipientUid)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 64
+        && data.kind in ['coins', 'rubies', 'special_crate', 'defense_aid']
+        && data.amount is int && data.amount >= 1 && data.amount <= 500
+        && data.claimed is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'coins', 'rubies', 'rankXp', 'rankTier', 'highestUnlockedLevel', 'levelStars',
+            'levelBestTimesMs', 'unlockedAllAt100', 'unlockedTitles',
+            'unlockedWeapons', 'unlockedEnchantments', 'unlockedCharacters', 'unlockedAccessories', 'unlockedDlcItems', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'coins', 'rubies', 'axeLevel', 'cutSpeedLevel', 'buildSpeedLevel', 'wallUpgradeLevel', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'coins', 'rubies', 'unlockedWeapons', 'equippedWeapon', 'unlockedEnchantments', 'equippedEnchantment',
+            'unlockedCharacters', 'equippedCharacter', 'unlockedAccessories', 'equippedAccessory',
+            'unlockedDlcItems', 'equippedDlcItem', 'allyAidActiveUntil', 'allyAidFromName', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'coins', 'rubies', 'baseSlots', 'wallUpgradeLevel', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'avatarDataUrl', 'equippedTitle', 'unlockedTitles', 'tutorialCompleted', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'avatarDataUrl', 'unlockedTitles', 'equippedTitle', 'levelBestTimesMs',
+            'tutorialCompleted', 'allyAidActiveUntil', 'allyAidFromName', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.rankTier >= 1;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /worldRecords/{stageId} {
+      allow get: if isSignedIn() && isValidStageId(stageId);
+      allow list: if isSignedIn() && resource.data.bestTimeMs > 0;
+      allow create: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidStageId(stageId)
+        && isValidWorldRecord(incoming(), stageId)
+        && incoming().holderUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidStageId(stageId)
+        && isValidWorldRecord(incoming(), stageId)
+        && incoming().holderUid == request.auth.uid
+        && incoming().stageId == existing().stageId
+        && incoming().bestTimeMs < existing().bestTimeMs
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /publicBases/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.basePower >= 1;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidPublicBase(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidPublicBase(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /allies/{allyId} {
+      allow get: if isSignedIn() && isValidId(allyId) && (request.auth.uid in existing().members);
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.members);
+      allow create: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(allyId)
+        && isValidAllyLink(incoming(), allyId)
+        && incoming().requesterUid == request.auth.uid
+        && incoming().recipientUid != request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(allyId)
+        && isValidAllyLink(incoming(), allyId)
+        && request.auth.uid == existing().recipientUid
+        && existing().status == 'pending'
+        && incoming().status == 'accepted'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(allyId)
+        && (request.auth.uid in existing().members);
+    }
+
+    match /allyGifts/{giftId} {
+      allow get: if isSignedIn()
+        && isValidId(giftId)
+        && (request.auth.uid == existing().senderUid || request.auth.uid == existing().recipientUid);
+      allow list: if isSignedIn()
+        && (request.auth.uid == resource.data.recipientUid || request.auth.uid == resource.data.senderUid);
+      allow create: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(giftId)
+        && isValidAllyGift(incoming(), giftId)
+        && incoming().senderUid == request.auth.uid
+        && incoming().recipientUid != request.auth.uid
+        && incoming().claimed == false
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(giftId)
+        && isValidAllyGift(incoming(), giftId)
+        && request.auth.uid == existing().recipientUid
+        && existing().claimed == false
+        && incoming().claimed == true
+        && incoming().diff(existing()).affectedKeys().hasOnly(['claimed']);
+      allow delete: if false;
+    }
+  }
+}

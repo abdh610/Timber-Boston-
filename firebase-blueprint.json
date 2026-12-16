@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Cloud-saved player state including Coins, Rubies, custom profile image, earned titles, fastest clear times, 20-tier Rank XP, 110-level progress, customizable isometric base grid, weapons, DLC items, and axe enchantments.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "unlockedTitles": { "type": "array" },
+        "equippedTitle": { "type": "string", "maxLength": 48 },
+        "levelBestTimesMs": { "type": "object" },
+        "tutorialCompleted": { "type": "boolean" },
+        "allyAidActiveUntil": { "type": "integer" },
+        "allyAidFromName": { "type": "string", "maxLength": 64 },
+        "coins": { "type": "integer" },
+        "rubies": { "type": "integer" },
+        "rankXp": { "type": "integer" },
+        "rankTier": { "type": "integer" },
+        "highestUnlockedLevel": { "type": "integer" },
+        "levelStars": { "type": "object" },
+        "unlockedAllAt100": { "type": "boolean" },
+        "axeLevel": { "type": "integer" },
+        "cutSpeedLevel": { "type": "integer" },
+        "buildSpeedLevel": { "type": "integer" },
+        "wallUpgradeLevel": { "type": "integer" },
+        "unlockedWeapons": { "type": "array" },
+        "equippedWeapon": { "type": "string", "maxLength": 32 },
+        "unlockedEnchantments": { "type": "array" },
+        "equippedEnchantment": { "type": "string", "maxLength": 32 },
+        "unlockedCharacters": { "type": "array" },
+        "equippedCharacter": { "type": "string", "maxLength": 32 },
+        "unlockedAccessories": { "type": "array" },
+        "equippedAccessory": { "type": "string", "maxLength": 32 },
+        "unlockedDlcItems": { "type": "array" },
+        "equippedDlcItem": { "type": "string", "maxLength": 32 },
+        "baseSlots": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarDataUrl",
+        "unlockedTitles",
+        "equippedTitle",
+        "levelBestTimesMs",
+        "tutorialCompleted",
+        "allyAidActiveUntil",
+        "allyAidFromName",
+        "coins",
+        "rubies",
+        "rankXp",
+        "rankTier",
+        "highestUnlockedLevel",
+        "levelStars",
+        "unlockedAllAt100",
+        "axeLevel",
+        "cutSpeedLevel",
+        "buildSpeedLevel",
+        "wallUpgradeLevel",
+        "unlockedWeapons",
+        "equippedWeapon",
+        "unlockedEnchantments",
+        "equippedEnchantment",
+        "unlockedCharacters",
+        "equippedCharacter",
+        "unlockedAccessories",
+        "equippedAccessory",
+        "unlockedDlcItems",
+        "equippedDlcItem",
+        "baseSlots",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public global ranking entry for Timber Bastion players across 20 rank tiers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "equippedTitle": { "type": "string", "maxLength": 48 },
+        "avatarDataUrl": { "type": "string", "maxLength": 50000 },
+        "rankTier": { "type": "integer" },
+        "rankXp": { "type": "integer" },
+        "basePower": { "type": "integer" },
+        "highestUnlockedLevel": { "type": "integer" },
+        "equippedCharacter": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "equippedTitle",
+        "avatarDataUrl",
+        "rankTier",
+        "rankXp",
+        "basePower",
+        "highestUnlockedLevel",
+        "equippedCharacter",
+        "updatedAt"
+      ]
+    },
+    "WorldRecordEntry": {
+      "title": "WorldRecordEntry",
+      "description": "Worldwide fastest clear time record per campaign stage.",
+      "type": "object",
+      "properties": {
+        "stageId": { "type": "integer" },
+        "holderUid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "equippedTitle": { "type": "string", "maxLength": 48 },
+        "equippedCharacter": { "type": "string", "maxLength": 32 },
+        "bestTimeMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "stageId",
+        "holderUid",
+        "displayName",
+        "equippedTitle",
+        "equippedCharacter",
+        "bestTimeMs",
+        "updatedAt"
+      ]
+    },
+    "PublicBaseSnapshot": {
+      "title": "PublicBaseSnapshot",
+      "description": "Non-PII public isometric fortress layout shared for player base showcase visits.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 64 },
+        "equippedTitle": { "type": "string", "maxLength": 48 },
+        "avatarDataUrl": { "type": "string", "maxLength": 50000 },
+        "rankTier": { "type": "integer" },
+        "rankXp": { "type": "integer" },
+        "basePower": { "type": "integer" },
+        "highestUnlockedLevel": { "type": "integer" },
+        "equippedCharacter": { "type": "string", "maxLength": 32 },
+        "equippedWeapon": { "type": "string", "maxLength": 32 },
+        "equippedEnchantment": { "type": "string", "maxLength": 32 },
+        "equippedAccessory": { "type": "string", "maxLength": 32 },
+        "equippedDlcItem": { "type": "string", "maxLength": 32 },
+        "wallUpgradeLevel": { "type": "integer" },
+        "baseSlots": { "type": "array" },
+        "allyAidActiveUntil": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "equippedTitle",
+        "avatarDataUrl",
+        "rankTier",
+        "rankXp",
+        "basePower",
+        "highestUnlockedLevel",
+        "equippedCharacter",
+        "equippedWeapon",
+        "equippedEnchantment",
+        "equippedAccessory",
+        "equippedDlcItem",
+        "wallUpgradeLevel",
+        "baseSlots",
+        "allyAidActiveUntil",
+        "updatedAt"
+      ]
+    },
+    "AllyLink": {
+      "title": "AllyLink",
+      "description": "Bidirectional ally relationship or pending invitation between two commanders.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "pairKey": { "type": "string", "maxLength": 260 },
+        "members": { "type": "array" },
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 64 },
+        "recipientName": { "type": "string", "maxLength": 64 },
+        "requesterTitle": { "type": "string", "maxLength": 48 },
+        "recipientTitle": { "type": "string", "maxLength": 48 },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "pairKey",
+        "members",
+        "requesterUid",
+        "recipientUid",
+        "requesterName",
+        "recipientName",
+        "requesterTitle",
+        "recipientTitle",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AllyGift": {
+      "title": "AllyGift",
+      "description": "Gift, special crate, or base defense garrison aid sent between allies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 64 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["coins", "rubies", "special_crate", "defense_aid"] },
+        "amount": { "type": "integer" },
+        "claimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "senderUid",
+        "senderName",
+        "recipientUid",
+        "kind",
+        "amount",
+        "claimed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Private owner-only progression document for Timber Bastion."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global ranking leaderboard entry sorted by rankXp."
+    },
+    "/worldRecords/{stageId}": {
+      "schema": { "$ref": "#/entities/WorldRecordEntry" },
+      "description": "Worldwide fastest stage clear time record."
+    },
+    "/publicBases/{userId}": {
+      "schema": { "$ref": "#/entities/PublicBaseSnapshot" },
+      "description": "Public base showcase snapshot for inspecting player fortresses."
+    },
+    "/allies/{allyId}": {
+      "schema": { "$ref": "#/entities/AllyLink" },
+      "description": "Ally invitations and active alliances."
+    },
+    "/allyGifts/{giftId}": {
+      "schema": { "$ref": "#/entities/AllyGift" },
+      "description": "Coins, Rubies, Special Crates, and Defense Aid gifts sent between allies."
+    }
+  }
+}
